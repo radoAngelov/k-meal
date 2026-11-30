@@ -341,7 +341,7 @@ function dayView(d) {
     <section class="grid">${ms.map(m => edit?.id === m.id ? form() : card(m)).join('')}${edit && !edit.id ? form() : ''}${!ms.length && !edit ? '<p class="empty big">Nothing logged yet</p>' : ''}</section>
     ${edit ? '' : `<button class="btn primary add" data-act="new">${I.plus}Add meal</button>`}
     ${weekTags(monday(d))}
-    <section class="prev"><h2>Previous days</h2>${[1, 2, 3, 4].map(i => shift(d, -i)).map(p => `
+    <section class="prev"><h2>Previous days</h2>${[1, 2, 3, 4, 5, 6].map(i => shift(d, -i)).map(p => `
       <div class="pday"><div class="dh"><b>${fmt(p, { weekday: 'short' })}</b><span>${fmt(p, { day: 'numeric', month: 'short' })}</span><i>${rel(p)}</i></div>${meals(p)}</div>`).join('')}
     </section>
   </main>`
