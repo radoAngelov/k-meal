@@ -19,10 +19,14 @@
 <script>
 const mq = matchMedia('(prefers-color-scheme: dark)')
 const pref = () => { try { return localStorage.getItem('k-meal:theme') || 'system' } catch { return 'system' } }
+let season
 function applyTheme() {
+  const d = new Date(), root = document.documentElement
   const dark = pref() === 'dark' || (pref() === 'system' && mq.matches)
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-  document.querySelector('meta[name=theme-color]').content = dark ? '#141210' : '#faf7f2'
+  season = d.getMonth() === 11 ? 'xmas' : d.getMonth() ? '' : d.getDate() < 15 ? 'ny' : d.getDate() === 18 ? 'bday' : ''
+  root.dataset.theme = dark ? 'dark' : 'light'
+  root.className = season && 'fest ' + season
+  document.querySelector('meta[name=theme-color]').content = ({ xmas: ['#f4f7f5', '#0c1512'], ny: ['#f6f5fb', '#0b0d1c'], bday: ['#fdf6f8', '#170f13'] }[season] || ['#faf7f2', '#141210'])[+dark]
 }
 applyTheme()
 mq.addEventListener('change', applyTheme)
@@ -30,6 +34,12 @@ mq.addEventListener('change', applyTheme)
 <style>
 :root{--bg:#faf7f2;--card:#fff;--text:#231f1a;--muted:#786e63;--line:#e9e1d6;--chip:#f2ebe1;--accent:#d2622a;--today:#fff3ea;--on-accent:#fff;--danger:#c23434;--danger-soft:#fde4e4;--gold:#9a6f00;--gold-soft:#fff1c2;--gold-line:#e6c35c;--sheen:rgba(255,255,255,.75);--shadow:0 1px 2px rgba(60,40,20,.06),0 2px 8px rgba(60,40,20,.05);--rose:#d9487a;--blob1:#ffd5bd;--blob2:#ffcfe0;color-scheme:light}
 :root[data-theme=dark]{--bg:#141210;--card:#1f1c19;--text:#f3ede5;--muted:#a69c90;--line:#34302b;--chip:#2c2824;--accent:#f0874a;--today:#2b2019;--on-accent:#1a120c;--danger:#ff8080;--danger-soft:#3d2020;--gold:#f2c94c;--gold-soft:#3a3115;--gold-line:#7a6320;--sheen:rgba(255,236,170,.22);--shadow:none;--rose:#f07aa0;--blob1:#5a2c16;--blob2:#4d1d35;color-scheme:dark}
+.xmas{--bg:#f4f7f5;--text:#17251f;--muted:#62736a;--line:#dbe5de;--chip:#e8f0ea;--accent:#19794a;--today:#eaf6ee;--rose:#c8282f;--blob1:#ffc9c4;--blob2:#bfe6cd;--snow:#9fb9cc;--l1:#e63946;--l2:#f4a900;--l3:#1fa85c;--l4:#2f8fe0;--hat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 46C8 24 24 8 42 10c10 1 16 9 17 20l-8 2c-2-8-5-11-9-11 6 8 8 16 8 25z' fill='%23d62f37'/%3E%3Crect x='3' y='42' width='52' height='14' rx='7' fill='%23fff'/%3E%3Ccircle cx='55' cy='33' r='7' fill='%23fff'/%3E%3C/svg%3E")}
+.xmas[data-theme=dark]{--bg:#0c1512;--card:#15211c;--text:#eef4ef;--muted:#93a69b;--line:#26372f;--chip:#1e2d26;--accent:#4cc38a;--today:#14291f;--on-accent:#07170f;--rose:#ff6b6b;--blob1:#5a1a1a;--blob2:#0f4a30;--snow:#fff}
+.ny{--bg:#f6f5fb;--text:#1b1a33;--muted:#6c6a86;--line:#e2e0f0;--chip:#ecebf7;--accent:#4338ca;--today:#efedff;--rose:#d9488f;--blob1:#ffe3a3;--blob2:#cfc8ff;--l1:#f4b400;--l2:#aab2cc;--l3:#f4b400;--l4:#e0569b;--hat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 8L52 56H12z' fill='%234338ca'/%3E%3Cpath d='M24.5 26h15l3.3 8H21.2zM17 44h30l3.3 8H13.7z' fill='%23f4b400'/%3E%3Ccircle cx='32' cy='8' r='6' fill='%23f4b400'/%3E%3C/svg%3E")}
+.ny[data-theme=dark]{--bg:#0b0d1c;--card:#151831;--text:#f2f1fb;--muted:#9c9ab8;--line:#272a4a;--chip:#1e2140;--accent:#f2c94c;--today:#241f2e;--on-accent:#1b1400;--rose:#ff7ab8;--blob1:#4a3a0a;--blob2:#2a1f6b}
+.bday{--bg:#fdf6f8;--text:#2a1a22;--muted:#806a74;--line:#f1dfe6;--chip:#f8e9ef;--accent:#c2337b;--today:#fdeaf2;--rose:#e08a1e;--blob1:#ffd0e2;--blob2:#ffe6a8;--l1:#e8457f;--l2:#f4b400;--l3:#37b6a5;--l4:#7c6fe0;--hat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M9 52L6 22l14 12L32 10l12 24 14-12-3 30z' fill='%23f4b400'/%3E%3Crect x='9' y='45' width='46' height='9' rx='2' fill='%23d98e00'/%3E%3Cg fill='%23e8457f'%3E%3Ccircle cx='6' cy='22' r='4'/%3E%3Ccircle cx='32' cy='10' r='4'/%3E%3Ccircle cx='58' cy='22' r='4'/%3E%3Ccircle cx='32' cy='49.5' r='2.5'/%3E%3C/g%3E%3C/svg%3E")}
+.bday[data-theme=dark]{--bg:#170f13;--card:#231820;--text:#f8edf2;--muted:#b09aa5;--line:#3a2832;--chip:#30212a;--accent:#ff7eb3;--today:#2f1a25;--on-accent:#2a0a18;--rose:#f2c94c;--blob1:#5c1f3c;--blob2:#4a3a0a}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 html{background:var(--bg);-webkit-text-size-adjust:100%}
@@ -42,6 +52,14 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
 .bar h1{flex:1;min-width:0;font-size:18px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar h1.brand{padding-left:8px}
 .brand img{display:block;border-radius:9px}
+.logo{position:relative;display:block;width:fit-content}
+.fest .logo::after{content:'';position:absolute;left:-24%;top:-20%;width:62%;aspect-ratio:1;background:var(--hat) center/contain no-repeat;transform:rotate(-20deg);filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+.fest .bar h1.brand{overflow:visible}
+.fest header::before,.fest header::after{content:'';position:absolute;left:0;right:0;top:100%;height:16px;pointer-events:none;filter:drop-shadow(0 0 3px rgba(255,190,90,.7));animation:glow 2.4s ease-in-out infinite;background:radial-gradient(3px 4.5px at 12px 10px,var(--l1) 85%,transparent) 0 0/96px 16px,radial-gradient(3px 4.5px at 12px 10px,var(--l2) 85%,transparent) 48px 0/96px 16px,radial-gradient(circle at 12px -9px,transparent 13.6px,var(--muted) 14.1px,var(--muted) 14.8px,transparent 15.3px) 0 0/24px 16px}
+.fest header::after{--l1:var(--l3);--l2:var(--l4);background-position:24px 0,72px 0,0 0;animation-delay:-1.2s}
+.bday header::before{--m:conic-gradient(from -30deg at 50% 100%,#000 60deg,#0000 0) 0 0/24px 100%;filter:none;animation:none;background:repeating-linear-gradient(90deg,var(--l1) 0 24px,var(--l2) 0 48px,var(--l3) 0 72px,var(--l4) 0 96px);-webkit-mask:var(--m);mask:var(--m)}
+.bday header::after{content:none}
+.fest main{padding-top:24px}
 .bar h1.dt{text-align:left;display:grid;line-height:1.2}
 .bar h1.dt span{font-size:13px;font-weight:500;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
 .ib{min-width:44px;height:44px;border:0;background:none;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 10px;color:var(--accent);font-size:17px;font-weight:600;flex:none}
@@ -67,10 +85,12 @@ body.editing main{padding-bottom:calc(45vh + env(safe-area-inset-bottom))}
 .slot{color:var(--muted);font-size:13px;padding-top:3px}
 .foods{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-width:0}
 .food{display:inline-block;max-width:100%;padding:2px 9px;border-radius:13px;background:var(--chip);font-size:15px;overflow-wrap:anywhere}
-.food.first{background:linear-gradient(110deg,transparent 35%,var(--sheen) 50%,transparent 65%) no-repeat,var(--gold-soft);background-size:250% 100%,auto;box-shadow:inset 0 0 0 1px var(--gold-line);animation:sheen 3.2s ease-in-out infinite}
+.food.first,.yule{background:linear-gradient(110deg,transparent 35%,var(--sheen) 50%,transparent 65%) no-repeat,var(--gold-soft);background-size:250% 100%,auto;box-shadow:inset 0 0 0 1px var(--gold-line);animation:sheen 3.2s ease-in-out infinite}
 .spark{display:inline-block;font-style:normal;margin-right:3px;animation:twinkle 2.4s ease-in-out infinite}
 @keyframes sheen{0%{background-position:160% 0,0 0}55%,100%{background-position:-60% 0,0 0}}
 @keyframes twinkle{0%,100%{transform:scale(1) rotate(0);filter:drop-shadow(0 0 0 transparent)}50%{transform:scale(1.2) rotate(12deg);filter:drop-shadow(0 0 3px rgba(255,196,40,.9))}}
+.yule{justify-self:center;padding:6px 16px;border-radius:999px;color:var(--gold);font-size:15px;font-weight:700;text-align:center}
+.feast{font-size:13px;font-weight:600;color:var(--accent);white-space:nowrap}
 .note{grid-column:2;color:var(--muted);font-size:14px;overflow-wrap:anywhere;margin-top:3px;white-space:pre-line}
 .empty{color:var(--muted);font-size:15px}
 .empty.big{text-align:center;padding:28px 8px;font-size:16px;overflow-wrap:anywhere}
@@ -149,12 +169,27 @@ dialog .actions{justify-content:flex-end}
 #hello::before,#hello::after{content:'';position:absolute;width:70vmax;height:70vmax;border-radius:50%;filter:blur(60px);opacity:.6;z-index:-1;animation:drift 14s ease-in-out infinite alternate}
 #hello::before{background:var(--blob1);top:-32vmax;left:-28vmax}
 #hello::after{background:var(--blob2);bottom:-32vmax;right:-28vmax;animation-delay:-7s}
-#hello img{border-radius:22px;box-shadow:0 8px 30px rgba(210,98,42,.25);animation:rise .9s both,bob 4s 1s ease-in-out infinite}
+#hello .logo{animation:rise .9s both,bob 4s 1s ease-in-out infinite}
+#hello img{display:block;border-radius:22px;box-shadow:0 8px 30px rgba(210,98,42,.25)}
+#hello .yule{animation:rise .9s 1.1s both,sheen 3.2s 2s ease-in-out infinite}
 #hello h1{font-size:clamp(40px,12vw,64px);font-weight:800;letter-spacing:-.02em;line-height:1.15;padding:0 4px;background:linear-gradient(100deg,var(--accent) 25%,var(--rose) 50%,var(--accent) 75%) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rise .9s .25s both,shimmer 6s 1.2s ease-in-out infinite}
 #hello p{font-size:19px;line-height:1.45;max-width:19em;opacity:.85;animation:rise .9s .75s both}
 #hello small{position:absolute;left:0;right:0;bottom:calc(36px + env(safe-area-inset-bottom));font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);animation:rise .8s 1.5s both,pulse 2.4s 2.3s ease-in-out infinite}
+.bday #hello h1{font-size:clamp(32px,9vw,56px)}
+.gift{font-size:76px;line-height:1;animation:rise .9s 1.3s both,twinkle 2.2s 2.2s ease-in-out infinite}
+.letter{max-width:21em;padding:18px 20px;font-size:17px;line-height:1.5;white-space:pre-line;animation:rise .9s both}
+#hello:not([data-t]) :is(.letter,.gift~.fw),#hello[data-t] :is(#phrase,.yule,.gift){display:none}
 #hello.out{animation:leave .45s ease-in both;pointer-events:none}
 .fl{position:absolute;bottom:-40px;left:var(--x);font-size:var(--s);font-style:normal;color:var(--c);opacity:0;z-index:-1;animation:float var(--d) var(--w) linear infinite}
+.fest .fl:not(.up){bottom:auto;top:-40px;animation-name:fall}
+.up{font-size:calc(var(--s)*2)}
+.fw{position:absolute;left:var(--x);top:var(--y);width:calc(var(--s)*8);aspect-ratio:1;margin:calc(var(--s)*-4);border-radius:50%;z-index:-1;opacity:0;background:repeating-conic-gradient(var(--c) 0 3deg,transparent 3deg 24deg);-webkit-mask:radial-gradient(circle,transparent 12%,#000 30%,transparent 70%);mask:radial-gradient(circle,transparent 12%,#000 30%,transparent 70%);animation:burst calc(var(--d)/3) var(--w) ease-out infinite}
+#snow{display:none;position:fixed;inset:0;z-index:4;overflow:hidden;pointer-events:none}
+#snow .fl{font-size:calc(var(--s)*.6)}
+.fest body:not(.editing) #snow{display:block}
+@keyframes glow{50%{opacity:.35}}
+@keyframes fall{10%,85%{opacity:.8}100%{transform:translate(var(--dx),115vh) rotate(var(--r));opacity:0}}
+@keyframes burst{0%{transform:scale(.05);opacity:1}45%{opacity:1}75%,100%{transform:scale(1);opacity:0}}
 @keyframes fadein{from{opacity:0}}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}}
 @keyframes drift{to{transform:translate(12vmax,10vmax) scale(1.15)}}
@@ -168,7 +203,8 @@ dialog .actions{justify-content:flex-end}
 </head>
 <body>
 <div id="app"></div>
-<div id="hello" role="button" tabindex="0" data-act="hello"><img src="icon-180.png" alt="" width="84" height="84"><h1>Hi, Denitsa</h1><p id="phrase"></p><small>Tap to continue</small></div>
+<div id="snow" aria-hidden="true"></div>
+<div id="hello" role="button" tabindex="0" data-act="hello"><span class="logo"><img src="icon-180.png" alt="" width="84" height="84"></span><h1>Hi, Denitsa</h1><p id="phrase"></p><small>Tap to continue</small></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="dlg"><form method="dialog"><p></p><div class="actions"><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="ok" id="dok">OK</button></div></form></dialog>
 <script>
@@ -225,8 +261,262 @@ const PHRASES = [
   "You manage the schedule, the menu, and the magic.",
   "Each logged meal is a small, mighty act of care.",
   "Your work at the table matters, and it shows.",
-  "Let’s make today count, one good meal at a time."
+  "Let’s make today count, one good meal at a time.",
+  "You don’t have to see the whole staircase, just take the next step.",
+  "Courage is a quiet voice that says, “try again tomorrow.”",
+  "Progress, not perfection, is the recipe for every good day.",
+  "What you water with patience will bloom in its own time.",
+  "The best view comes after the hardest climb.",
+  "Small steps still leave footprints.",
+  "You are allowed to be both a masterpiece and a work in progress.",
+  "Doing it tired, doing it anyway: that’s real strength.",
+  "Every expert was once a beginner who refused to quit.",
+  "A calm heart makes every day lighter.",
+  "Begin where you are, use what you have, do what you can.",
+  "Kindness to yourself is the first ingredient of everything good.",
+  "The seeds you plant today become tomorrow’s shade.",
+  "Trust the slow, steady work; it adds up to something big.",
+  "You’ve survived every hard day so far, and that’s a perfect record.",
+  "Brave isn’t loud; sometimes it’s simply showing up again.",
+  "Your effort is never wasted, even when nobody sees it.",
+  "Good things grow from consistent, gentle care.",
+  "Let today be proof that you can handle more than you think.",
+  "A little progress each day adds up to big results.",
+  "You are the author of the next chapter.",
+  "Gratitude turns an ordinary day into a feast.",
+  "The way to get started is to quit talking and begin doing.",
+  "Wherever you’re headed, you’re already on your way.",
+  "Strong women build strong little people, one day at a time.",
+  "The harder the climb, the sweeter the view.",
+  "Believe you can, and you’re halfway there.",
+  "Today is a fresh page; write something you’re proud of.",
+  "You carry more light than you realize.",
+  "Dream big, start small, keep going.",
+  "Be the energy you want in the room.",
+  "The secret of getting ahead is getting started.",
+  "Hard work whispers when talent shouts, and still wins.",
+  "Make today so good that tomorrow has a lot to live up to.",
+  "Your only competition is who you were yesterday.",
+  "One good decision can change the whole afternoon.",
+  "Great things take time, and so do great stews.",
+  "You can’t pour from an empty cup, so fill yours first.",
+  "Rest is part of the work, not a reward for finishing it.",
+  "Each sunrise is an invitation to start over.",
+  "The future belongs to those who prepare for it today.",
+  "Your patience is a gift your baby will remember without knowing it.",
+  "Joy is found in the small, ordinary moments, so notice them.",
+  "Fall seven times, stand up eight.",
+  "Success is the sum of small efforts repeated daily.",
+  "Growth begins at the edge of your comfort zone.",
+  "Let your curiosity be bigger than your fear.",
+  "A good routine is a gift to your future self.",
+  "You’re doing better than you think you are.",
+  "Great minds ask questions; great cooks taste as they go.",
+  "Turn the page; the best part of the story is still ahead.",
+  "The only way to do great work is to love what you do.",
+  "Nothing is impossible; the word itself says “I’m possible.”",
+  "Do something today that your future self will thank you for.",
+  "Feed your focus and your doubts will go hungry.",
+  "You were made for moments like this.",
+  "The best time to start was yesterday; the next best is now.",
+  "Hope is a good breakfast, but a poor supper; add some real food.",
+  "A recipe is just a story that tastes good.",
+  "Great meals begin with great intentions.",
+  "Cooking is love made visible.",
+  "The kitchen is where memory and flavor meet.",
+  "Good food is the foundation of genuine happiness.",
+  "Every meal is a chance to nourish someone you love.",
+  "A full table starts with a thoughtful plan.",
+  "Taste is the first lesson; patience is the second.",
+  "Home is wherever something good is simmering.",
+  "Feeding someone is one of the oldest ways of saying “I care.”",
+  "The best ingredient in any dish is attention.",
+  "Flavor grows when you give it time.",
+  "A shared meal is a small celebration of being together.",
+  "The first bite is where curiosity learns to say yes.",
+  "Fresh ingredients, warm hands, kind heart: that’s the whole secret.",
+  "Every great cook was once afraid of the stove.",
+  "Mealtime is where little stories begin.",
+  "Season generously with courage.",
+  "Let your kitchen be a place of experiments and forgiveness.",
+  "Nourishment is more than food; it’s the care around it.",
+  "Even the simplest soup can carry the world’s love.",
+  "Cooking doesn’t have to be perfect to be perfectly loving.",
+  "A well-fed day is a well-faced day.",
+  "Good habits are like good broth: they take time and they’re worth it.",
+  "Each new flavor is a door opening in a tiny mind.",
+  "Keep your spoon steady and your spirits higher.",
+  "Your table is where a family becomes a family.",
+  "Little eaters grow into big dreamers.",
+  "The way to a baby’s heart is through patience and a clean bib.",
+  "Variety is the spice of life, and the secret of a happy palate.",
+  "Nothing teaches resilience like a toddler refusing broccoli.",
+  "Every messy face is a sign of a meal well enjoyed.",
+  "Dreams don’t work unless you do, so tie on that apron.",
+  "Smart planning today means calmer evenings tomorrow.",
+  "Mistakes are proof that you are trying.",
+  "Stay curious; the world is full of new flavors.",
+  "You make hard things look like a good habit.",
+  "Happiness is homemade.",
+  "What you do every day matters more than what you do once in a while.",
+  "You grow through what you go through.",
+  "Be proud of how far you’ve come and excited for what’s next.",
+  "Quiet consistency beats loud intensity.",
+  "The world needs your particular kind of brilliance.",
+  "A gentle word and a warm meal can fix almost anything.",
+  "It always seems impossible until it’s done.",
+  "Luck favors the prepared, the persistent, and the well-snacked.",
+  "Look for the good; it’s usually right under the crumbs.",
+  "Your story is still being written, so make it a good one.",
+  "Choose the path that makes you feel most like yourself.",
+  "Every day may not be good, but there’s something good in every day.",
+  "Love grows when you feed it, like most things worth keeping.",
+  "Be gentle with yourself; you’re raising a person and a future.",
+  "Doubt kills more dreams than failure ever will.",
+  "Think big, start small, taste often.",
+  "You are enough, and you are doing enough.",
+  "Choose joy; it tastes better than worry.",
+  "Even the longest day ends with a quiet kiss goodnight.",
+  "The more you give, the more room there is to receive.",
+  "Your calm is a lullaby your baby can feel.",
+  "Work hard, be kind, and the rest will season itself.",
+  "Pause, breathe, and begin again.",
+  "Every challenge is a lesson wearing a disguise.",
+  "Clever people make plans; wise people leave room for snacks.",
+  "Wisdom is knowing what to cook and what to skip.",
+  "You’ve got the recipe; trust yourself with the measurements.",
+  "The world looks different after a good meal and a good night’s sleep.",
+  "Some days you’re the chef, some days you’re the dishwasher; both days count.",
+  "Remember: even stars need dark skies to shine.",
+  "Today’s effort is tomorrow’s ease.",
+  "You don’t need to be fearless, just willing.",
+  "Your goals called; they said you’re on the right track.",
+  "Smile; it’s the one dish you can serve every day.",
+  "Make room in your day for something that makes you smile.",
+  "Whatever you do, do it with a full heart and a clear head.",
+  "The best dishes, like the best people, are made with love.",
+  "Be the reason someone feels warm today.",
+  "Take a deep breath; the soup isn’t going anywhere.",
+  "Life is short, so make the dessert first.",
+  "I followed my heart and it led me to the fridge.",
+  "Behind every great baby is a mom who definitely needs coffee.",
+  "Cooking tip: the smoke alarm is just a very enthusiastic timer.",
+  "Today’s forecast: scattered peas with a chance of mashed banana.",
+  "My diet is simple: I see food and I eat it.",
+  "Dream big, but pack snacks.",
+  "If at first you don’t succeed, call it a deconstructed dish.",
+  "Nobody can ruin your day like a banana on the floor.",
+  "Behind every successful woman is a very full laundry basket.",
+  "I’m not saying I’m a superhero, but nobody has seen me and a cape in the same room.",
+  "Cooking is 90% preparation and 10% pretending it was planned.",
+  "A balanced diet is a spoon in each hand.",
+  "Keep calm and wipe the high chair.",
+  "Patience is a virtue, especially when the puree is the wrong shade of green.",
+  "Life doesn’t come with a manual, but it does come with snacks.",
+  "Be the kind of person who still tastes the soup before serving it.",
+  "Adulting is just deciding what to cook, again and again, forever.",
+  "The floor is the world’s best napkin, according to babies.",
+  "Nap when you can, brag when you can’t.",
+  "Sleep is great, but have you tried being unreasonably determined?",
+  "The dishwasher is full, but so is my heart.",
+  "Cheese: because sometimes love needs to be melted.",
+  "Don’t count the calories; count the smiles.",
+  "Everything is a phase, including the one with oatmeal on the ceiling.",
+  "Having a baby is just a very small boss with excellent leverage.",
+  "Calm mom, messy kitchen, happy baby: that’s a win.",
+  "I came, I saw, I put it in the oven and forgot about it.",
+  "Good things come to those who bake.",
+  "Nothing says “I love you” like the last bite you didn’t take.",
+  "Be as organized as the spice rack you never actually use.",
+  "I run on caffeine, optimism, and leftover crusts.",
+  "Strong coffee, soft heart, sharp mind.",
+  "Plans are great; snacks are better.",
+  "Spills happen. Be the mop.",
+  "Be like a spoon: always ready to scoop up the fun.",
+  "You’re the kind of cool that makes the whole fridge look good.",
+  "You’re a pro: you can open a jar with one hand and hold a baby with the other.",
+  "Mistakes were made, but at least the soup is warm.",
+  "The recipe said “serves four.” It lied. I’m serving one.",
+  "I’m not messy; I’m creating edible art on every surface.",
+  "My superpower is finding the single dry spot on a burp cloth.",
+  "Keep going: the best snacks are always at the back of the cupboard.",
+  "Today’s mood: well-fed and unbothered.",
+  "Be fearless in the pursuit of what sets your soul on fire.",
+  "Every accomplishment starts with the decision to try.",
+  "Keep your face to the sunshine and you cannot see a shadow.",
+  "The journey of a thousand miles begins with a single step.",
+  "Act as if what you do makes a difference. It does.",
+  "You miss one hundred percent of the shots you don’t take.",
+  "Do what you can, with what you have, where you are.",
+  "What lies behind us and before us are small matters compared to what lies within us.",
+  "Turn your wounds into wisdom.",
+  "Stars can’t shine without darkness.",
+  "Happiness depends upon ourselves.",
+  "It does not matter how slowly you go as long as you do not stop.",
+  "The best preparation for tomorrow is doing your best today.",
+  "Courage doesn’t always roar; sometimes it whispers, “let’s try a bit more.”",
+  "Things work out best for those who make the best of how things work out.",
+  "Everything you’ve ever wanted is on the other side of fear.",
+  "You are braver than you believe and stronger than you seem.",
+  "Be a voice, not an echo.",
+  "Inhale confidence, exhale doubt.",
+  "A smooth sea never made a skilled sailor.",
+  "You become what you repeatedly do."
 ]
+const FEST = {
+  '': { spark: '✨', glyphs: ['♥', '✦', '✿'], colors: ['accent', 'rose', 'gold-line'], fw: 0, phrases: PHRASES },
+  xmas: { spark: '🎁', glyphs: ['❄', '•', '❅', '•'], colors: ['snow'], fw: 0, phrases: [
+    "The coziest kitchen this Christmas is yours.",
+    "Every spoonful is a small gift, wrapped in care.",
+    "You make December taste like warmth and wonder.",
+    "Santa checks his list twice. Yours is already perfect.",
+    "Tiny tastes, twinkling lights, and you running the show.",
+    "The best holiday traditions start at your table.",
+    "New flavors under the tree, new firsts on the spoon.",
+    "You’re the warm glow at the heart of this season.",
+    "Snow outside, something clever and delicious inside.",
+    "Your care is the brightest light on the tree.",
+    "Little firsts make the merriest memories.",
+    "Wise, warm, and wonderfully festive: that’s you.",
+    "Christmas magic is mostly you, quietly planning ahead.",
+    "Your little one’s best present sits right across the table."
+  ] },
+  ny: { spark: '🎉', glyphs: ['✦', '■', '★', '●'], colors: ['gold-line', 'rose', 'accent'], fw: 6, phrases: [
+    "A brand-new year, and you’re already ahead of it.",
+    "New year, new flavors, same brilliant you.",
+    "Twelve fresh months for your little explorer to taste.",
+    "Your best resolution is the one you already keep: showing up.",
+    "This year’s first chapter starts at your table.",
+    "Fresh calendar, full heart, well-fed baby.",
+    "You enter the new year wiser, warmer, and well organized.",
+    "May every new taste this year come with a smile.",
+    "Big dreams this year? You’ve got the stamina and the snacks.",
+    "The year is young, and so is your favorite food critic.",
+    "Cheers to another year of clever, loving meals.",
+    "Here’s to big plans and tiny spoons."
+  ] },
+  bday: { spark: '🎈', glyphs: ['●', '■', '♥', '▲'], colors: ['l1', 'l2', 'l3', 'l4'], fw: 6, up: 7, phrases: [
+    "Today the kitchen cooks for you.",
+    "Another year wiser, warmer, and more wonderful.",
+    "The world got luckier the day you arrived.",
+    "Today’s only item on the menu: you, celebrated.",
+    "You make every year taste better than the last.",
+    "Cake counts as a full meal today. Doctor’s orders.",
+    "A whole day in your honor, and you’ve earned every minute.",
+    "Make a wish. You’ve made so many of ours come true."
+  ], letter: () => {
+    const n = Object.values(data.days).flat().length
+    return `Dear Denitsa,
+today’s menu is simple: cake first, everything else later.
+
+${n ? `You’ve already served ${plural(n, 'meal')} and ${plural(index.size, 'first taste')} with so much love. ` : ''}Today it’s our turn to spoil you.
+
+Happy birthday! 💝
+Your two biggest fans,
+Siyana and Katerina`
+  } }
+}
+const FEAST = { '12-24': '🎄 Christmas Eve', '12-25': '🎁 Christmas Day', '12-31': '🎆 New Year’s Eve', '01-01': '🥂 New Year’s Day' }
 const REACT = { liked: ['😋', 'Liked'], disliked: ['🙅', 'Disliked'], allergic: ['⚠️', 'Allergy?'] }
 const TAG = { chicken: ['🍗', 'Chicken'], pork: ['🐖', 'Pork'], fish: ['🐟', 'Fish'], lamb: ['🐑', 'Lamb'], rabbit: ['🐇', 'Rabbit'], beef: ['🐄', 'Beef'], carbs: ['🍞', 'Carbs'], 'egg-white': ['⚪', 'Egg white'], 'egg-yolk': ['🟡', 'Egg yolk'], 'whole-egg': ['🥚', 'Whole egg'], legumes: ['🫘', 'Legumes'], vegetables: ['🥕', 'Vegetables'], fruit: ['🍎', 'Fruit'], yoghurt: ['🥛', 'Yoghurt'], honey: ['🍯', 'Honey'], nuts: ['🥜', 'Nuts'] }
 const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`
@@ -300,7 +590,14 @@ function draftFirst(f) {
   return !e || before({ date: edit.date, slot: edit.slot, t: edit.t }, e.first)
 }
 
-const pill = (f, first) => `<span class="food${first ? ' first' : ''}">${first ? '<i class="spark" aria-label="first time">✨</i>' : ''}${esc(f)}</span>`
+const spark = () => `<i class="spark" aria-label="first time">${FEST[season].spark}</i>`
+const feast = d => season && FEAST[d.slice(5)] ? `<strong class="feast">${FEAST[d.slice(5)]}</strong>` : ''
+function yule() {
+  const t = today(), y = +t.slice(0, 4), n = Math.round((new Date(y, 11, 25) - toDate(t)) / 864e5)
+  const s = season === 'bday' ? '🎂 Today is all about you' : season === 'ny' ? `🥂 Happy New Year ${y}!` : season !== 'xmas' ? '' : n > 0 ? `🎄 ${plural(n, 'sleep')} until Christmas` : n ? `🎆 ${plural(n + 7, 'day')} until ${y + 1}` : '🎁 Merry Christmas!'
+  return s && `<b class="yule">${s}</b>`
+}
+const pill = (f, first) => `<span class="food${first ? ' first' : ''}">${first ? spark() : ''}${esc(f)}</span>`
 const rx = (r, full) => r ? `<span class="rx ${r}">${REACT[r][0]}${full || r === 'allergic' ? ' ' + REACT[r][1] : ''}</span>` : ''
 const note = m => m.note ? `<p class="note">${esc(m.note)}</p>` : ''
 const tagsOf = (m, full) => !m.tags?.length ? '' : full ? `<div class="tg">${m.tags.map(t => `<span class="rx">${TAG[t].join(' ')}</span>`).join('')}</div>` : `<span class="tgi">(${m.tags.map(t => `<span title="${TAG[t][1]}" aria-label="${TAG[t][1]}">${TAG[t][0]}</span>`).join('')})</span>`
@@ -320,13 +617,13 @@ function weekView(start) {
   const t = today(), cur = monday(t) === start
   const range = `${fmt(start, { day: 'numeric', month: 'short' })} – ${fmt(shift(start, 6), { day: 'numeric', month: 'short', year: 'numeric' })}`
   return `<header>
-    <div class="bar"><h1 class="brand"><img src="icon-180.png" alt="K-meal" width="36" height="36"></h1><button class="ib" data-go="#/foods">History</button><button class="ib" data-go="#/settings" aria-label="Settings">${I.settings}</button></div>
+    <div class="bar"><h1 class="brand"><span class="logo"><img src="icon-180.png" alt="K-meal" width="36" height="36"></span></h1><button class="ib" data-go="#/foods">History</button><button class="ib" data-go="#/settings" aria-label="Settings">${I.settings}</button></div>
     <div class="bar"><button class="ib" data-go="#/week/${shift(start, -7)}" data-replace aria-label="Previous week">${I.prev}</button><button class="range" ${cur ? 'disabled' : `data-go="#/week/${monday(t)}" data-replace`}><b>${range}</b><small>${cur ? 'This week' : 'Go to this week'}</small></button><button class="ib" data-go="#/week/${shift(start, 7)}" data-replace aria-label="Next week">${I.next}</button></div>
   </header>
   <main class="grid">
-    ${weekTags(start)}${[0, 1, 2, 3, 4, 5, 6].map(i => shift(start, i)).map(d => `
+    ${cur ? yule() : ''}${weekTags(start)}${[0, 1, 2, 3, 4, 5, 6].map(i => shift(start, i)).map(d => `
     <div class="card day${d === t ? ' today' : ''}" role="button" tabindex="0" data-go="#/day/${d}">
-      <div class="dh"><b>${fmt(d, { weekday: 'short' })}</b><span>${fmt(d, { day: 'numeric', month: 'short' })}</span>${d === t ? '<em>Today</em>' : ''}</div>
+      <div class="dh"><b>${fmt(d, { weekday: 'short' })}</b><span>${fmt(d, { day: 'numeric', month: 'short' })}</span>${feast(d)}${d === t ? '<em>Today</em>' : ''}</div>
       ${meals(d)}
     </div>`).join('')}
   </main>`
@@ -335,14 +632,14 @@ function weekView(start) {
 function dayView(d) {
   const ms = sorted(data.days[d])
   const card = m => `<div class="card meal" role="button" tabindex="0" data-act="edit" data-id="${m.id}"><div class="mh"><b>${SLOT[m.slot]}</b>${rx(m.reaction, true)}</div><div class="foods">${foodsOf(m)}</div>${tagsOf(m, true)}${note(m)}</div>`
-  return `${header(`#/week/${monday(d)}`, `<h1 class="dt">${fmt(d, { weekday: 'long' })}<span>${fmt(d, { day: 'numeric', month: 'short', year: 'numeric' })}${rel(d) ? ' · ' + rel(d) : ''}</span></h1>`,
+  return `${header(`#/week/${monday(d)}`, `<h1 class="dt">${fmt(d, { weekday: 'long' })}<span>${fmt(d, { day: 'numeric', month: 'short', year: 'numeric' })}${rel(d) ? ' · ' + rel(d) : ''} ${feast(d)}</span></h1>`,
     `<button class="ib" data-go="#/day/${shift(d, -1)}" data-replace aria-label="Previous day">${I.prev}</button><button class="ib" data-go="#/day/${shift(d, 1)}" data-replace aria-label="Next day">${I.next}</button>`, 'Week')}</header>
   <main>
     <section class="grid">${ms.map(m => edit?.id === m.id ? form() : card(m)).join('')}${edit && !edit.id ? form() : ''}${!ms.length && !edit ? '<p class="empty big">Nothing logged yet</p>' : ''}</section>
     ${edit ? '' : `<button class="btn primary add" data-act="new">${I.plus}Add meal</button>`}
     ${weekTags(monday(d))}
     <section class="prev"><h2>Previous days</h2>${[1, 2, 3, 4, 5, 6].map(i => shift(d, -i)).map(p => `
-      <div class="pday"><div class="dh"><b>${fmt(p, { weekday: 'short' })}</b><span>${fmt(p, { day: 'numeric', month: 'short' })}</span><i>${rel(p)}</i></div>${meals(p)}</div>`).join('')}
+      <div class="pday"><div class="dh"><b>${fmt(p, { weekday: 'short' })}</b><span>${fmt(p, { day: 'numeric', month: 'short' })}</span>${feast(p)}<i>${rel(p)}</i></div>${meals(p)}</div>`).join('')}
     </section>
   </main>`
 }
@@ -361,7 +658,7 @@ function form() {
   </form>`
 }
 
-const chips = () => edit.foods.map((f, i) => { const first = draftFirst(f); return `<span class="chip food${first ? ' first' : ''}">${first ? '<i class="spark" aria-label="first time">✨</i>' : ''}<span>${esc(f)}</span><button type="button" data-act="rmfood" data-i="${i}" data-keep aria-label="Remove ${esc(f)}">×</button></span>` }).join('')
+const chips = () => edit.foods.map((f, i) => { const first = draftFirst(f); return `<span class="chip food${first ? ' first' : ''}">${first ? spark() : ''}<span>${esc(f)}</span><button type="button" data-act="rmfood" data-i="${i}" data-keep aria-label="Remove ${esc(f)}">×</button></span>` }).join('')
 
 function sugg(text) {
   const k = key(text)
@@ -371,7 +668,7 @@ function sugg(text) {
     .sort((a, b) => rank(a) - rank(b) || b.dates.at(-1).localeCompare(a.dates.at(-1)) || a.name.localeCompare(b.name))
     .slice(0, 8)
   return list.map(e => `<button type="button" data-act="pick" data-f="${esc(e.name)}" data-keep>${esc(e.name)}</button>`).join('')
-    + (index.has(k) ? '' : `<button type="button" class="new" data-act="addfood" data-keep><i class="spark">✨</i>Add “${esc(k)}” as new</button>`)
+    + (index.has(k) ? '' : `<button type="button" class="new" data-act="addfood" data-keep>${spark()}Add “${esc(k)}” as new</button>`)
 }
 
 function drawFoods() {
@@ -413,7 +710,7 @@ function foodList() {
   }
   const items = [...hits].filter(([f]) => f.includes(k)).map(([f, h]) => ({ ...index.get(f), ...h, reaction: filt.rx || index.get(f).reaction }))
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
-  if (!items.length) return filt.rx || filt.from || filt.slot ? '<p class="empty big">No foods match these filters.</p>' : `<p class="empty big">She hasn’t had “${esc(q.trim())}” yet.<br>It would be a new food ✨</p>`
+  if (!items.length) return filt.rx || filt.from || filt.slot ? '<p class="empty big">No foods match these filters.</p>' : `<p class="empty big">She hasn’t had “${esc(q.trim())}” yet.<br>It would be a new food ${FEST[season].spark}</p>`
   return `<p class="count">${plural(items.length, 'food')}</p>` + items.map(e => `
     <div class="card frow" role="button" tabindex="0" data-act="toggle">
       <div class="fr"><div class="fn"><b>${esc(e.name)}</b><span>Last ${fmt(e.dates.at(-1), { day: 'numeric', month: 'short', year: 'numeric' })} · ${plural(e.count, 'time')}</span></div>${rx(e.reaction, true)}</div>
@@ -603,7 +900,12 @@ const act = {
     data = { app: 'k-meal', version: 1, days: {} }
     commit('All data deleted')
   },
-  hello: el => { el.classList.add('out'); setTimeout(() => el.remove(), 450) }
+  hello: el => {
+    if (fest.letter && !el.dataset.t) return el.dataset.t = Date.now(), $('#hello small').textContent = 'Tap to continue'
+    if (Date.now() - el.dataset.t < 1500) return
+    el.classList.add('out')
+    setTimeout(() => el.remove(), 450)
+  }
 }
 
 document.addEventListener('mousedown', e => { if (e.target.closest('[data-keep]')) e.preventDefault() })
@@ -632,12 +934,26 @@ document.addEventListener('change', e => { if (e.target.id === 'file' && e.targe
 document.addEventListener('submit', e => { if (e.target.id === 'mf') e.preventDefault() })
 document.addEventListener('focusin', () => setTimeout(reveal, 350))
 window.visualViewport?.addEventListener('resize', () => setTimeout(reveal, 50))
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !edit) render() })
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || edit) return
+  const was = season
+  applyTheme()
+  was === season ? render() : location.reload()
+})
 addEventListener('popstate', () => { render(); scrollTo(0, scrolls[location.hash] || 0) })
 
 const rnd = (a, b) => (a + Math.random() * (b - a)).toFixed(1)
-$('#phrase').textContent = PHRASES[Math.floor(Math.random() * PHRASES.length)]
-$('#hello').insertAdjacentHTML('beforeend', Array.from({ length: 18 }, (_, i) => `<i class="fl" aria-hidden="true" style="--x:${rnd(0, 96)}%;--s:${rnd(12, 26)}px;--d:${rnd(7, 13)}s;--w:${rnd(-12, 0)}s;--dx:${rnd(-40, 40)}px;--r:${rnd(-90, 90)}deg;--c:var(--${['accent', 'rose', 'gold-line'][i % 3]})">${'♥✦✿'[i % 3]}</i>`).join(''))
+const fest = FEST[season]
+const bits = (cls, n, glyphs) => Array.from({ length: n }, (_, i) => `<i class="${cls}" aria-hidden="true" style="--x:${rnd(0, 96)}%;--y:${rnd(8, 70)}%;--s:${rnd(12, 26)}px;--d:${rnd(7, 13)}s;--w:${rnd(-12, 0)}s;--dx:${rnd(-40, 40)}px;--r:${rnd(-90, 90)}deg;--c:var(--${fest.colors[i % fest.colors.length]})">${glyphs[i % glyphs.length]}</i>`).join('')
+$('#phrase').textContent = fest.phrases[Math.floor(Math.random() * fest.phrases.length)]
+$('#phrase').insertAdjacentHTML('afterend', yule())
+if (fest.letter) {
+  $('#hello h1').textContent = 'Happy Birthday, Denitsa'
+  $('#hello small').textContent = 'Tap to open your gift'
+  $('#hello small').insertAdjacentHTML('beforebegin', `<b class="gift">🎁</b><div class="card letter">${fest.letter()}</div>`)
+}
+$('#hello').insertAdjacentHTML('beforeend', bits('fl', 18, fest.glyphs) + bits('fl up', fest.up, ['🎈']) + bits('fw', fest.fw, ['']))
+$('#snow').innerHTML = bits('fl', 14, fest.glyphs)
 $('#hello').focus()
 
 history.scrollRestoration = 'manual'
