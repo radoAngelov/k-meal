@@ -518,7 +518,7 @@ Siyana and Katerina`
 }
 const FEAST = { '12-24': '🎄 Christmas Eve', '12-25': '🎁 Christmas Day', '12-31': '🎆 New Year’s Eve', '01-01': '🥂 New Year’s Day' }
 const REACT = { liked: ['😋', 'Liked'], disliked: ['🙅', 'Disliked'], allergic: ['⚠️', 'Allergy?'] }
-const TAG = { chicken: ['🍗', 'Chicken'], pork: ['🐖', 'Pork'], fish: ['🐟', 'Fish'], lamb: ['🐑', 'Lamb'], rabbit: ['🐇', 'Rabbit'], beef: ['🐄', 'Beef'], carbs: ['🍞', 'Carbs'], 'egg-white': ['⚪', 'Egg white'], 'egg-yolk': ['🟡', 'Egg yolk'], 'whole-egg': ['🥚', 'Whole egg'], legumes: ['🫘', 'Legumes'], vegetables: ['🥕', 'Vegetables'], fruit: ['🍎', 'Fruit'], yoghurt: ['🥛', 'Yoghurt'], honey: ['🍯', 'Honey'], nuts: ['🥜', 'Nuts'] }
+const TAG = { chicken: ['🍗', 'Chicken'], turkey: ['🦃', 'Turkey'], pork: ['🐖', 'Pork'], fish: ['🐟', 'Fish'], lamb: ['🐑', 'Lamb'], rabbit: ['🐇', 'Rabbit'], beef: ['🐄', 'Beef'], 'egg-white': ['⚪', 'Egg white'], 'egg-yolk': ['🟡', 'Egg yolk'], 'whole-egg': ['🥚', 'Whole egg'], legumes: ['🫘', 'Legumes'], yoghurt: ['🥛', 'Yoghurt'], honey: ['🍯', 'Honey'], nuts: ['🥜', 'Nuts'] }
 const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`
 const I = {
   prev: svg('<path d="M15 5l-7 7 7 7"/>'),
@@ -600,7 +600,8 @@ function yule() {
 const pill = (f, first) => `<span class="food${first ? ' first' : ''}">${first ? spark() : ''}${esc(f)}</span>`
 const rx = (r, full) => r ? `<span class="rx ${r}">${REACT[r][0]}${full || r === 'allergic' ? ' ' + REACT[r][1] : ''}</span>` : ''
 const note = m => m.note ? `<p class="note">${esc(m.note)}</p>` : ''
-const tagsOf = (m, full) => !m.tags?.length ? '' : full ? `<div class="tg">${m.tags.map(t => `<span class="rx">${TAG[t].join(' ')}</span>`).join('')}</div>` : `<span class="tgi">(${m.tags.map(t => `<span title="${TAG[t][1]}" aria-label="${TAG[t][1]}">${TAG[t][0]}</span>`).join('')})</span>`
+const known = m => (m.tags || []).filter(t => TAG[t])
+const tagsOf = (m, full) => !known(m).length ? '' : full ? `<div class="tg">${known(m).map(t => `<span class="rx">${TAG[t].join(' ')}</span>`).join('')}</div>` : `<span class="tgi">(${known(m).map(t => `<span title="${TAG[t][1]}" aria-label="${TAG[t][1]}">${TAG[t][0]}</span>`).join('')})</span>`
 const foodsOf = m => m.foods.map(f => pill(f, isFirst(f, m))).join('')
 const mealLine = m => `<div class="ml"><span class="slot">${SLOT[m.slot]}</span><div class="foods">${foodsOf(m)}${tagsOf(m)}${rx(m.reaction)}</div>${note(m)}</div>`
 const meals = d => sorted(data.days[d]).map(mealLine).join('') || '<p class="empty">Nothing logged</p>'
@@ -609,7 +610,7 @@ const header = (back, title, right = '<span class="ib"></span>', label = '') => 
 
 function weekTags(start) {
   const n = {}
-  for (let i = 0; i < 7; i++) for (const m of data.days[shift(start, i)] || []) for (const k of m.tags || []) n[k] = (n[k] || 0) + 1
+  for (let i = 0; i < 7; i++) for (const m of data.days[shift(start, i)] || []) for (const k of known(m)) n[k] = (n[k] || 0) + 1
   return Object.keys(n).length ? `<section class="card wk"><h2>Tags this week</h2><div class="tally">${Object.entries(TAG).filter(([k]) => n[k]).sort(([a], [b]) => n[b] - n[a]).map(([k, [e, l]]) => `<span>${e} ${l} <b>${n[k]}</b></span>`).join('')}</div></section>` : ''
 }
 
